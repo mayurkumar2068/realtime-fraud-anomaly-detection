@@ -1,0 +1,19 @@
+# Never copy raw datasets, model binaries, environments, or dev artifacts into the image
+data/
+models/
+.venv/
+venv/
+.git/
+.gitignore
+notebooks/
+reports/
+tests/
+scripts/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.env
+*.log
+README.md

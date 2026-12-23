@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Real-Time Anomaly Detection in Financial Transactions — SecurePay FinTech</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="top-loader" id="top-loader" aria-hidden="true"></div>
+
+  <div class="app-frame">
+    <!-- Single Sleek Horizontal Header (no clunky left sidebar!) -->
+    <header class="site-header">
+      <div class="header-brand-wrap">
+        <a href="#/overview" class="brand-logo">
+          <span class="logo-ring" aria-hidden="true">SP</span>
+          <span class="logo-text">SecurePay</span>
+        </a>
+        <div class="header-status" title="Local FastAPI status">
+          <span class="pulse-dot" id="sidebar-dot"></span>
+          <span id="sidebar-api-title">Checking API&hellip;</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="#/overview" class="nav-link" data-route="overview">Overview</a>
+          <a href="#/scorer" class="nav-link" data-route="scorer">Scorer</a>
+          <a href="#/batch" class="nav-link" data-route="batch">Batch</a>
+          <a href="#/queue" class="nav-link" data-route="queue">Queue <span class="nav-badge zero" id="queue-badge">0</span></a>
+          <a href="#/analytics" class="nav-link" data-route="analytics">Analytics</a>
+          <a href="#/help" class="nav-link" data-route="help">FAQ</a>
+          <a href="#/about" class="nav-link" data-route="about">About</a>
+        </nav>
+        <button type="button" class="mode-toggle-btn" id="mode-toggle-btn" title="Switch Light / Dark mode" aria-label="Switch Light or Dark mode">&#9790;</button>
+        <button type="button" class="mobile-menu-btn" id="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+        <button type="button" class="header-cta" id="btn-watch-demo">&#9654; Watch Demo</button>
+      </div>
+    </header>
+
+    <!-- Mobile Collapsible Navigation Drawer -->
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+      <a href="#/overview" data-route="overview">Overview</a>
+      <a href="#/scorer" data-route="scorer">Live Scorer</a>
+      <a href="#/batch" data-route="batch">Batch Studio</a>
+      <a href="#/queue" data-route="queue">Analyst Queue</a>
+      <a href="#/analytics" data-route="analytics">Model Analytics</a>
+      <a href="#/system" data-route="system">System Health</a>
+      <a href="#/about" data-route="about">About Project</a>
+      <a href="#/help" data-route="help">FAQ &amp; Help</a>
+      <a href="#/privacy" data-route="privacy">Privacy Policy</a>
+      <a href="#/terms" data-route="terms">Terms of Use</a>
+    </nav>
+
+    <main class="content">
+      <!-- PAGE 1: OVERVIEW (Signature Reference Image Layout!) -->
+      <section id="page-overview" class="page-view" aria-label="Overview">
+        <div class="hero-centered">
+          <h1>Real-Time Anomaly Detection in Financial Transactions</h1>
+          <p>SecurePay FinTech &bull; Master Artificial Intelligence &mdash; check transactions in ~8 ms using Isolation Forest &amp; Local Outlier Factor (LOF)</p>
+        </div>
+
+        <!-- Attached Folder-Tab Elevated Card -->
+        <div class="folder-tabs-wrap">
+          <div class="folder-tabs" role="tablist" aria-label="Quick check mode">
+            <button type="button" class="folder-tab active" data-quicktab="single">Single Transaction</button>
+            <button type="button" class="folder-tab" data-quicktab="batch">Batch CSV Check</button>
+          </div>
+          <div class="folder-card">
+            <!-- Left side: Interactive sliders + Crimson CTA -->
+            <div class="folder-left" id="quick-panel-single">
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="quick-slider-amt">Select transaction amount</label>
+                  <span class="slider-pill" id="quick-pill-amt">$144.62</span>
+                </div>
+                <input type="range" id="quick-slider-amt" class="fin-slider" min="0" max="3000" step="0.5" value="144.62" />
+                <div class="slider-scale"><span>$0</span><span>$3,000</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="quick-slider-v14">Anomaly signal (V14)</label>
+                  <span class="slider-pill" id="quick-pill-v14">-7.64</span>
+                </div>
+                <input type="range" id="quick-slider-v14" class="fin-slider" min="-15" max="5" step="0.05" value="-7.64" />
+                <div class="slider-scale"><span>-15 (suspicious)</span><span>+5 (normal)</span></div>
+              </div>
+
+              <div class="btn-row" style="margin-bottom:18px;">
+                <button type="button" class="btn btn-sm" data-quick-preset="normal">Normal ($9.17)</button>
+                <button type="button" class="btn btn-sm" data-quick-preset="fraud">Fraud ($144.62)</button>
+                <button type="button" class="btn btn-sm" data-quick-preset="fp">Big Legit ($1,676)</button>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full" id="quick-check-btn">Check Transaction</button>
+            </div>
+
+            <div class="folder-left" id="quick-panel-batch" style="display:none;">
+              <h3 class="card-title" style="margin-bottom:8px;">Check a batch of transactions</h3>
+              <p class="card-sub" style="margin-bottom:18px;">Upload any CSV / TSV file with automatic column mapping, or run 25 real validation rows right now.</p>
+              <div class="kv-list" style="margin-bottom:22px;">
+                <div class="kv-row"><span>Exact LOF API mode</span><strong>V1&ndash;V28 + Amount</strong></div>
+                <div class="kv-row"><span>Custom raw CSV fallback</span><strong>Robust z-score</strong></div>
+                <div class="kv-row"><span>Max rows per chunk</span><strong>1,000 rows</strong></div>
+              </div>
+              <a href="#/batch" class="btn btn-primary btn-full">Open Batch Studio &rarr;</a>
+            </div>
+
+            <!-- Right side: 3 Big Navy Stats + Summary Rows -->
+            <div class="folder-right">
+              <div class="scan-overlay" id="quick-scan-overlay">
+                <span class="spinner lg"></span>
+                <div class="scan-title">Checking transaction&hellip;</div>
+                <div class="scan-sub">Calling live FastAPI LOF model</div>
+              </div>
+
+              <div class="hero-stats-row">
+                <div>
+                  <div class="hero-stat-label">Anomaly Score</div>
+                  <div class="hero-stat-val" id="q-stat-score">&mdash;</div>
+                </div>
+                <div>
+                  <div class="hero-stat-label">Threshold</div>
+                  <div class="hero-stat-val" id="q-stat-thr">3.04</div>
+                </div>
+                <div>
+                  <div class="hero-stat-label">Decision</div>
+                  <div class="hero-stat-val" id="q-stat-dec" style="font-size:1.15rem;">READY</div>
+                </div>
+              </div>
+
+              <div class="kv-head">
+                <h3>Model summary</h3>
+                <a href="#/analytics" class="kv-link">Full Report &rsaquo;</a>
+              </div>
+              <div class="kv-list">
+                <div class="kv-row"><span>Active model</span><strong>LOF (novelty, k=20)</strong></div>
+                <div class="kv-row"><span>Test PR-AUC (95% CI)</span><strong>0.3846 [0.2917, 0.5096]</strong></div>
+                <div class="kv-row"><span>Test Precision / Recall</span><strong>52.8% / 51.4%</strong></div>
+                <div class="kv-row"><span>False positives / day</span><strong>106.6 (225.7 alerts/day)</strong></div>
+                <div class="kv-row"><span>Server latency (last check)</span><strong id="q-stat-lat">7.68 ms p50</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-kpi" id="ov-kpis"></div>
+
+        <div class="grid-split">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Model Performance Comparison</h3>
+                <p class="card-sub" id="ov-chart-sub">v1 frozen test set (with 95% stratified bootstrap CIs)</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="grid-toggle-btn active" id="grid-toggle-btn" aria-pressed="true" title="Toggle chart gridlines">
+                  <span class="grid-icon-mini" aria-hidden="true"></span>
+                  <span id="grid-toggle-label">Grid On</span>
+                </button>
+                <div class="tabs" role="tablist" aria-label="Comparison view">
+                  <button type="button" class="tab active" data-ov-tab="v1">v1 Test</button>
+                  <button type="button" class="tab" data-ov-tab="v2">v2 3-Fold</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-frame"><div class="canvas-box"><canvas id="cv-ov-chart"></canvas></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Frozen Decision Summary</h3>
+                <p class="card-sub">Committed before one-time test evaluation</p>
+              </div>
+              <span class="badge ok">Frozen</span>
+            </div>
+            <div id="ov-decision-summary"></div>
+            <div class="spacer-sm"></div>
+            <div class="alert info">
+              <strong>Separate v2 research note:</strong> On the first 80% dev set (3 expanding folds), fixed supervised <code>HistGradientBoosting</code> reached <strong>0.7653 mean PR-AUC</strong> vs <code>0.2675</code> for <code>LOF_v1</code>. Not directly comparable with v1 test results.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">End-to-End Pipeline</h3>
+              <p class="card-sub">Zero feature/scaling drift between training notebook and FastAPI scoring service</p>
+            </div>
+          </div>
+          <div class="pipeline">
+            <div class="pipe-step"><div class="pipe-num">01 Source</div><div class="pipe-name">creditcard.csv</div><div class="pipe-desc">284,807 tx &rarr; 1,081 dupes removed</div></div>
+            <div class="pipe-arrow">&rarr;</div>
+            <div class="pipe-step"><div class="pipe-num">02 Split</div><div class="pipe-name">Time 60/20/20</div><div class="pipe-desc">Chronological, zero ties</div></div>
+            <div class="pipe-arrow">&rarr;</div>
+            <div class="pipe-step"><div class="pipe-num">03 Scale</div><div class="pipe-name">RobustScaler</div><div class="pipe-desc">Amount only, train normal</div></div>
+            <div class="pipe-arrow">&rarr;</div>
+            <div class="pipe-step highlight"><div class="pipe-num">04 Model</div><div class="pipe-name">LOF (novelty)</div><div class="pipe-desc">k=20, 20k normal rows</div></div>
+            <div class="pipe-arrow">&rarr;</div>
+            <div class="pipe-step highlight"><div class="pipe-num">05 API</div><div class="pipe-name">FastAPI</div><div class="pipe-desc">p95 11.6 ms &bull; Review / Approve</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: LIVE SCORER -->
+      <section id="page-scorer" class="page-view" aria-label="Live Scorer">
+        <div class="section-head">
+          <div>
+            <h2>Live Transaction Scorer</h2>
+            <p>Edit raw <code>Amount</code> and PCA features to test <code>POST /score</code> in real time.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-preset="normal">Normal ($9.17)</button>
+            <button type="button" class="btn btn-sm" data-preset="fraud">Fraud ($144.62)</button>
+            <button type="button" class="btn btn-sm" data-preset="fp">Borderline FP ($1,676.60)</button>
+          </div>
+        </div>
+
+        <div class="grid-split">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Transaction Features</h3>
+                <p class="card-sub">Raw <code>Amount</code> (&ge; 0) and top fraud-shifted PCA signals</p>
+              </div>
+              <span class="badge neutral" id="scorer-source-badge">Normal validation row</span>
+            </div>
+            <form id="scorer-form" novalidate>
+              <div class="field-grid" id="sc-key-fields"></div>
+              <details class="collapse">
+                <summary>Remaining PCA features (V1&ndash;V28)</summary>
+                <div class="field-grid" id="sc-other-fields"></div>
+              </details>
+              <details class="collapse">
+                <summary>Import raw JSON payload</summary>
+                <div>
+                  <textarea class="mono" id="sc-json-input" placeholder='{"V1": -1.148777, ..., "Amount": 9.17}'></textarea>
+                  <div class="spacer-sm"></div>
+                  <button type="button" class="btn btn-sm" id="sc-json-load">Load JSON into form</button>
+                </div>
+              </details>
+              <div class="spacer-md"></div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="sc-submit">Score Transaction</button>
+                <button type="button" class="btn" id="sc-reset">Reset to zeros</button>
+              </div>
+              <div class="spacer-sm"></div>
+              <div id="sc-error" class="alert error" style="display:none;" role="alert"></div>
+            </form>
+          </div>
+
+          <div class="card" style="position:relative;overflow:hidden;">
+            <div class="scan-overlay" id="sc-scan-overlay">
+              <span class="spinner lg"></span>
+              <div class="scan-title">Analyzing transaction pattern&hellip;</div>
+              <div class="scan-sub">Comparing against 20,000 normal neighborhoods via FastAPI</div>
+            </div>
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Real-Time Risk Assessment</h3>
+                <p class="card-sub">Frozen threshold from <code>models/decision.json</code></p>
+              </div>
+              <span class="badge neutral" id="sc-decision-badge">Ready</span>
+            </div>
+            <div id="sc-gauge" style="margin:6px 0 10px;"></div>
+            <div class="grid-2-tight">
+              <div class="kpi"><span class="kpi-label">Anomaly Score</span><span class="kpi-val" id="sc-val-score">&mdash;</span></div>
+              <div class="kpi"><span class="kpi-label">Threshold</span><span class="kpi-val" id="sc-val-thr">&mdash;</span></div>
+              <div class="kpi"><span class="kpi-label">Server Latency</span><span class="kpi-val" id="sc-val-lat">&mdash;</span></div>
+              <div class="kpi"><span class="kpi-label">HTTP Round-Trip</span><span class="kpi-val" id="sc-val-rtt">&mdash;</span></div>
+            </div>
+            <p id="sc-explain" class="card-sub" style="margin-bottom:14px;">Select a preset or edit values and click <strong>Score Transaction</strong>.</p>
+            <div id="sc-queue-action" style="display:none;margin-bottom:16px;">
+              <button type="button" class="btn btn-danger btn-sm" id="sc-send-queue">Send Case to Analyst Queue</button>
+              <span id="sc-queued-note" class="muted" style="font-size:0.78rem;margin-left:8px;"></span>
+            </div>
+            <h4 class="card-title" style="font-size:0.86rem;margin-bottom:8px;">Top PCA Feature Deviations (|V<sub>i</sub>|)</h4>
+            <div id="sc-deviations" class="dev-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: BATCH STUDIO -->
+      <section id="page-batch" class="page-view" aria-label="Batch Studio">
+        <div class="section-head">
+          <div>
+            <h2>Batch Scoring Studio</h2>
+            <p>Upload any CSV/TSV file, map columns dynamically, validate rows, score, and triage.</p>
+          </div>
+          <div class="btn-row">
+            <a href="/data/val_sample.csv" download="validation_sample_25.csv" class="btn btn-sm">Download Sample CSV</a>
+            <button type="button" class="btn btn-sm" id="batch-dl-template">Blank Template</button>
+            <button type="button" class="btn btn-primary btn-sm" id="batch-run-sample">Run 25 Validation Samples</button>
+          </div>
+        </div>
+
+        <div class="stepper" role="tablist" aria-label="Batch workflow steps">
+          <div class="step-item active" data-bstep="1" role="tab" tabindex="0">
+            <span class="step-circle">1</span>
+            <div><div class="step-label">Upload &amp; Inspect</div><div class="step-sub">CSV, TSV, or semicolon</div></div>
+          </div>
+          <div class="step-item" data-bstep="2" role="tab" tabindex="0">
+            <span class="step-circle">2</span>
+            <div><div class="step-label">Map Schema &amp; Mode</div><div class="step-sub">Auto-match or remap</div></div>
+          </div>
+          <div class="step-item" data-bstep="3" role="tab" tabindex="0">
+            <span class="step-circle">3</span>
+            <div><div class="step-label">Score &amp; Triage</div><div class="step-sub">Export &amp; send to queue</div></div>
+          </div>
+        </div>
+
+        <div class="batch-pane active" id="batch-pane-1">
+          <div class="card">
+            <div class="dropzone" id="batch-dropzone" tabindex="0" role="button" aria-label="Upload CSV file">
+              <strong>Drop any CSV / TSV file here or click to browse</strong>
+              <span>Supports quoted fields, commas, semicolons, tabs, and custom column names.</span>
+              <input type="file" id="batch-file-input" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden />
+            </div>
+            <div id="batch-upload-progress" class="upload-progress-card" style="display:none;" aria-live="polite">
+              <div class="upload-progress-head">
+                <span style="display:inline-flex;align-items:center;gap:8px;"><span class="spinner" style="border-color:var(--crimson);border-right-color:transparent;"></span><span id="bup-label">Reading file&hellip;</span></span>
+                <span id="bup-pct" class="mono">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="bup-fill"></div></div>
+            </div>
+            <div id="batch-upload-info" style="display:none;margin-top:18px;">
+              <div class="grid-kpi" style="margin-bottom:14px;">
+                <div class="kpi"><span class="kpi-label">File</span><span class="kpi-val" style="font-size:1rem;" id="bu-file">&mdash;</span></div>
+                <div class="kpi"><span class="kpi-label">Detected Rows</span><span class="kpi-val" id="bu-rows">0</span></div>
+                <div class="kpi"><span class="kpi-label">Columns</span><span class="kpi-val" id="bu-cols">0</span></div>
+                <div class="kpi"><span class="kpi-label">Delimiter</span><span class="kpi-val mono" id="bu-delim">,</span></div>
+              </div>
+              <div class="card-header" style="margin-bottom:8px;">
+                <h3 class="card-title">Raw File Preview (first 5 rows)</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="batch-goto-step2">Continue to Mapping &rarr;</button>
+              </div>
+              <div class="table-wrap"><table id="batch-preview-table"></table></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="batch-pane" id="batch-pane-2">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Choose Scoring Mode</h3>
+                <p class="card-sub">Uses exact FastAPI LOF when all 29 features are mapped, or transparent outlier preview otherwise.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="batch-auto-map">Re-run Auto-Map</button>
+            </div>
+            <div class="mode-grid">
+              <button type="button" class="mode-card" id="mode-card-lof">
+                <div class="mode-card-title"><span>Exact Model Mode (LOF API)</span><span class="mode-pill ml" id="mode-lof-status">Needs V1&ndash;V28</span></div>
+                <div class="mode-card-desc">Calls live <code>POST /api/score/batch</code> using the frozen v1 LOF model (<code>3.0403</code>).</div>
+              </button>
+              <button type="button" class="mode-card" id="mode-card-generic">
+                <div class="mode-card-title"><span>Generic Outlier Preview</span><span class="mode-pill generic">Non-ML Fallback</span></div>
+                <div class="mode-card-desc">Works with <strong>any CSV schema</strong> lacking <code>V1&ndash;V28</code> using robust z-score detection.</div>
+              </button>
+            </div>
+            <div id="batch-schema-alert" class="alert info"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Dynamic Column Mapping</h3>
+                <p class="card-sub">Map CSV columns to pipeline roles or select numeric columns for Generic Outlier Preview.</p>
+              </div>
+              <label class="checkbox-inline"><input type="checkbox" id="batch-skip-invalid" checked />Skip invalid rows</label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Source Column</th><th>Type</th><th>Missing</th><th>Sample Values</th><th>Target Role</th><th>Generic Feature</th></tr></thead>
+                <tbody id="batch-mapper-body"></tbody>
+              </table>
+            </div>
+            <div class="spacer-md"></div>
+            <div class="toolbar">
+              <button type="button" class="btn" id="batch-back-step1">&larr; Back</button>
+              <div class="btn-row">
+                <span class="muted" style="font-size:0.8rem;" id="batch-val-summary"></span>
+                <button type="button" class="btn btn-primary" id="batch-start-score">Validate &amp; Score &rarr;</button>
+              </div>
+            </div>
+            <div id="batch-progress-wrap" style="display:none;margin-top:14px;">
+              <div class="progress-track"><div class="progress-fill" id="batch-progress-fill"></div></div>
+              <p class="card-sub" id="batch-progress-text" style="margin-top:6px;">Preparing&hellip;</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="batch-pane" id="batch-pane-3">
+          <div class="toolbar" style="margin-bottom:14px;">
+            <div class="btn-row">
+              <span class="mode-pill ml" id="batch-active-mode-pill">LOF API</span>
+              <span class="muted" style="font-size:0.82rem;" id="batch-run-meta"></span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" id="batch-back-step2">&larr; Mapping</button>
+              <button type="button" class="btn btn-sm" id="batch-export" disabled>Export CSV</button>
+              <button type="button" class="btn btn-sm" id="batch-export-json" disabled>Export JSON</button>
+              <button type="button" class="btn btn-warn btn-sm" id="batch-push-queue" disabled>Push Flagged to Queue</button>
+            </div>
+          </div>
+
+          <div class="grid-kpi" id="batch-kpis">
+            <div class="kpi"><span class="kpi-label">Rows Scored</span><span class="kpi-val" id="bk-total">0</span><span class="kpi-note" id="bk-skipped"></span></div>
+            <div class="kpi"><span class="kpi-label">Flagged (Review)</span><span class="kpi-val" id="bk-review" style="color:var(--crimson);">0</span></div>
+            <div class="kpi"><span class="kpi-label">Approved</span><span class="kpi-val" id="bk-approve" style="color:var(--ok);">0</span></div>
+            <div class="kpi"><span class="kpi-label">Review Rate</span><span class="kpi-val" id="bk-rate">&mdash;</span></div>
+            <div class="kpi"><span class="kpi-label">Processing Time</span><span class="kpi-val" id="bk-lat">&mdash;</span></div>
+          </div>
+
+          <div class="grid-split">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Score Distribution</h3></div>
+              <div id="batch-histogram" class="chart-frame"><div class="canvas-box compact"><canvas id="cv-batch-hist"></canvas></div><div class="empty" id="batch-hist-empty">Run a batch job to visualize score distribution.</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Batch Triage Summary</h3></div>
+              <div id="batch-eval-box"><div class="empty">No batch results yet.</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Batch Results</h3>
+              <div class="btn-row">
+                <input type="search" class="input-text search-input" id="batch-search" placeholder="Search ID, reason, amount&hellip;" />
+                <select class="input-select" id="batch-sort">
+                  <option value="score_desc">Highest score</option>
+                  <option value="score_asc">Lowest score</option>
+                  <option value="amount_desc">Highest amount</option>
+                  <option value="id_asc">ID (A&ndash;Z)</option>
+                </select>
+                <div class="tabs" id="batch-filter-tabs">
+                  <button type="button" class="tab active" data-bfilter="all">All</button>
+                  <button type="button" class="tab" data-bfilter="review">Review</button>
+                  <button type="button" class="tab" data-bfilter="approve">Approve</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Mode</th><th>Amount</th><th>Score</th><th>Threshold</th><th>Decision</th><th>Signals / Reason</th><th>Label</th></tr></thead>
+                <tbody id="batch-tbody"></tbody>
+              </table>
+            </div>
+            <p id="batch-empty" class="empty">No matching rows.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: ANALYST QUEUE -->
+      <section id="page-queue" class="page-view" aria-label="Analyst Queue">
+        <div class="section-head">
+          <div>
+            <h2>Analyst Review Queue</h2>
+            <p>Flagged cases stored locally in browser <code>localStorage</code> with JSON backup.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="queue-seed-btn">Load Flagged Validation Cases</button>
+            <button type="button" class="btn btn-sm" id="queue-export-btn">Export JSON</button>
+            <label class="btn btn-sm" for="queue-import-input" style="cursor:pointer;">Import JSON<input type="file" id="queue-import-input" accept=".json,application/json" hidden /></label>
+            <button type="button" class="btn btn-sm" id="queue-clear-btn">Clear Queue</button>
+          </div>
+        </div>
+
+        <div class="grid-kpi" id="queue-kpis"></div>
+
+        <div class="grid-split">
+          <div class="card">
+            <div class="card-header">
+              <div class="tabs" id="queue-status-tabs">
+                <button type="button" class="tab active" data-qfilter="all">All</button>
+                <button type="button" class="tab" data-qfilter="pending">Pending</button>
+                <button type="button" class="tab" data-qfilter="confirmed_fraud">Confirmed Fraud</button>
+                <button type="button" class="tab" data-qfilter="false_positive">False Positive</button>
+                <button type="button" class="tab" data-qfilter="escalated">Escalated</button>
+              </div>
+              <input type="search" class="input-text search-input" id="queue-search" placeholder="Search case ID or notes&hellip;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Case ID</th><th>Mode</th><th>Amount</th><th>Score</th><th>Status</th><th>Added</th></tr></thead>
+                <tbody id="queue-tbody"></tbody>
+              </table>
+            </div>
+            <p id="queue-empty" class="empty">Queue is empty. Load flagged validation cases or push from Batch Studio.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Case Inspector</h3></div>
+            <div id="queue-detail"><div class="empty">Select a case from the queue to review and resolve.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: MODEL ANALYTICS -->
+      <section id="page-analytics" class="page-view" aria-label="Model Analytics">
+        <div class="section-head">
+          <div>
+            <h2>Model Analytics &amp; Governance</h2>
+            <p>Frozen v1 test results with 95% bootstrap CIs, threshold trade-offs, and exported report figures.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Threshold Option Explorer (LOF vs Isolation Forest)</h3>
+              <p class="card-sub">All evaluated once on the frozen chronological test set</p>
+            </div>
+            <div class="tabs" id="thr-tabs">
+              <button type="button" class="tab active" data-thr="A_best_f1">Option A: Best F1 &#9733;</button>
+              <button type="button" class="tab" data-thr="B_100_per_day">Option B: ~100/day</button>
+              <button type="button" class="tab" data-thr="C_recall_80pct">Option C: &ge;80% Recall</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th>Threshold</th><th>Val PR-AUC</th><th>Test PR-AUC (95% CI)</th><th>Test Precision (95% CI)</th><th>Test Recall (95% CI)</th><th>Test F1</th><th>TP / FP / FN</th><th>FP / day</th></tr></thead>
+              <tbody id="analytics-tbody"></tbody>
+            </table>
+          </div>
+          <p class="card-sub" style="margin-top:10px;" id="analytics-thr-note"></p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Class Imbalance (Normal vs Fraud)</h3>
+                <p class="card-sub">284,807 raw rows — only 0.1727% fraud (why accuracy is never used)</p>
+              </div>
+              <div class="tabs" id="imb-scale-tabs">
+                <button type="button" class="tab active" data-imb="linear">Linear</button>
+                <button type="button" class="tab" data-imb="log">Log</button>
+              </div>
+            </div>
+            <div class="chart-frame"><div class="canvas-box"><canvas id="cv-an-imbalance"></canvas></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Validation PR Curves &amp; Thresholds</h3>
+                <p class="card-sub">LOF (0.4271) vs Isolation Forest (0.0380) with A / B / C points</p>
+              </div>
+            </div>
+            <div class="chart-frame"><div class="canvas-box"><canvas id="cv-an-pr"></canvas></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">LOF Precision, Recall &amp; F1 vs Threshold</h3>
+                <p class="card-sub">Validation sweep showing frozen Option A threshold (3.0403)</p>
+              </div>
+            </div>
+            <div class="chart-frame"><div class="canvas-box"><canvas id="cv-an-thr"></canvas></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Frozen Test Confusion Matrices</h3>
+                <p class="card-sub">Side-by-side Option A counts on 56,746 test rows (74 frauds)</p>
+              </div>
+            </div>
+            <div id="an-chart-cm" class="chart-frame" style="padding:18px;min-height:296px;display:flex;align-items:center;"><div style="width:100%;" id="an-cm-inner"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">v1 Final Model: Validation vs Test</h3>
+                <p class="card-sub">Every validation metric sits inside its test 95% bootstrap CI</p>
+              </div>
+            </div>
+            <div class="chart-frame"><div class="canvas-box"><canvas id="cv-an-vt"></canvas></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">v2 Supervised vs Anomaly (Dev Set Only)</h3>
+                <p class="card-sub">3 expanding folds on first 80% — NOT comparable to v1 test results</p>
+              </div>
+            </div>
+            <div class="chart-frame"><div class="canvas-box"><canvas id="cv-an-v2"></canvas></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: SYSTEM HEALTH -->
+      <section id="page-system" class="page-view" aria-label="System Health">
+        <div class="section-head">
+          <div>
+            <h2>System Health &amp; API Diagnostics</h2>
+            <p>Live FastAPI health checks, validation contract tester, and frozen decision artifact.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="sys-ping-btn">Ping /health</button>
+            <button type="button" class="btn btn-sm" id="sys-poll-btn">Start Live Poll (3s)</button>
+          </div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="kpi"><span class="kpi-label">Service Status</span><span class="kpi-val" id="sys-status">&mdash;</span></div>
+          <div class="kpi"><span class="kpi-label">Loaded Model</span><span class="kpi-val" id="sys-model">&mdash;</span></div>
+          <div class="kpi"><span class="kpi-label">Frozen Threshold</span><span class="kpi-val" id="sys-thr">&mdash;</span></div>
+          <div class="kpi"><span class="kpi-label">Last Ping</span><span class="kpi-val" id="sys-lat">&mdash;</span></div>
+          <div class="kpi"><span class="kpi-label">Benchmark p95</span><span class="kpi-val">11.63 ms</span><span class="kpi-note good">1 seq client</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Health Ping Latency (last 20)</h3></div>
+            <div id="sys-spark" class="chart-frame"><div class="canvas-box compact"><canvas id="cv-sys-spark"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Validation Contract Tester (422)</h3></div>
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-sm" data-valtest="neg">Negative Amount</button>
+              <button type="button" class="btn btn-sm" data-valtest="missing">Missing V14</button>
+              <button type="button" class="btn btn-sm" data-valtest="extra">Unknown Field</button>
+              <button type="button" class="btn btn-sm" data-valtest="nan">NaN Value</button>
+            </div>
+            <pre class="codebox" id="sys-valtest-out">Click any test button to send a malformed payload to POST /api/score.</pre>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Frozen Artifact (<code>models/decision.json</code>)</h3></div>
+            <pre class="codebox" id="sys-decision-json">Loading&hellip;</pre>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">Production Readiness Checklist</h3>
+            <ul class="checklist">
+              <li><span class="check-icon ok">&#10003;</span><span>Startup warm-up active (first real call <code>5.71 ms</code>).</span></li>
+              <li><span class="check-icon ok">&#10003;</span><span>Strict Pydantic validation (clean <code>422</code> on NaN/Inf/negative).</span></li>
+              <li><span class="check-icon ok">&#10003;</span><span>Privacy-safe logging — never logs transaction values.</span></li>
+              <li><span class="check-icon ok">&#10003;</span><span><code>17/17</code> pytest checks passing.</span></li>
+              <li><span class="check-icon todo">!</span><span>Docker runtime build/test pending Docker Desktop startup.</span></li>
+              <li><span class="check-icon todo">!</span><span>Add auth/mTLS, rate limits, and drift alerts before public hosting.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 7: ABOUT -->
+      <section id="page-about" class="page-view" aria-label="About Project">
+        <div class="section-head">
+          <div>
+            <h2>Real-Time Anomaly Detection in Financial Transactions</h2>
+            <p>Case Study: SecurePay FinTech &bull; Master Artificial Intelligence &bull; Made by <strong>Omeshwari Sarne</strong>, Guru Govind Institute, Nasik</p>
+          </div>
+        </div>
+        <div class="card prose-card">
+          <h3>Summary</h3>
+          <p>This project builds a real-time anomaly detection system for <strong>SecurePay FinTech</strong> to detect fraudulent financial transactions under extreme class imbalance (~0.17% fraud). Instead of relying on naive accuracy (where predicting &ldquo;Legitimate&rdquo; every time hits 99.8%+ accuracy while catching zero fraud), it teaches models what <strong>normal</strong> transactions look like using <strong>Isolation Forest</strong> and <strong>Local Outlier Factor (LOF)</strong>.</p>
+          <h3>Key Objectives &amp; Execution Plan</h3>
+          <ul>
+            <li><strong>Phase 1 &mdash; Data Analysis &amp; Preprocessing:</strong> PCA-transformed Kaggle/ULB credit card dataset (<code>V1</code>&ndash;<code>V28</code>, <code>Amount</code>, <code>Time</code>), class imbalance &amp; distribution EDA, exact deduplication, chronological 60/20/20 split by <code>Time</code>, and <strong><code>RobustScaler</code></strong> (IQR-based, robust to outliers) instead of <code>StandardScaler</code>.</li>
+            <li><strong>Phase 2 &mdash; Unsupervised Model Building:</strong> Side-by-side <strong>Isolation Forest</strong> (tree-based isolation paths) and <strong>Local Outlier Factor</strong> (<code>novelty=True</code>, density-based neighbor comparison), trained primarily on normal transactions (semi-supervised novelty detection) with an unlabeled comparison variant.</li>
+            <li><strong>Phase 3 &mdash; Evaluation &amp; Threshold Tuning:</strong> Avoids the Accuracy Trap; reports <strong>Precision, Recall, F1, PR-AUC, false positives/day, and 95% bootstrap CIs</strong>. Compares Scenario A (High Threshold &rarr; High Precision, Low Recall) vs Scenario B (Low Threshold &rarr; Low Precision, High Recall) and freezes the optimal Best-F1 operating point (<code>3.0403</code>) before scoring the test set once.</li>
+          </ul>
+          <h3>4-Week Project Timeline</h3>
+          <ul>
+            <li><strong>Week 1 &mdash; Data Preprocessing &amp; EDA:</strong> Visualized class imbalance, scaled <code>Amount</code> with <code>RobustScaler</code>, inspected PCA distributions &amp; 2D/3D projections.</li>
+            <li><strong>Week 2 &mdash; Isolation Forest Implementation:</strong> Tuned <code>n_estimators</code> &amp; <code>max_samples</code>, analyzed <code>contamination</code> sweep (`0.001`&ndash;`0.02`), verified 5-seed stability.</li>
+            <li><strong>Week 3 &mdash; Local Outlier Factor (LOF):</strong> Tuned <code>n_neighbors</code> with/without scaling <code>V1</code>&ndash;<code>V28</code>, compared execution speed, latency &amp; PR-AUC against Isolation Forest.</li>
+            <li><strong>Week 4 &mdash; Final Tuning &amp; Reporting:</strong> Plotted Precision-Recall curves, froze the final threshold in <code>models/decision.json</code>, evaluated the test set once, and wrote <code>reports/performance_report.md</code>.</li>
+          </ul>
+          <h3>Deliverables Included</h3>
+          <ul>
+            <li><strong>Technical Jupyter Notebook</strong> (<code>notebooks/fraud_detection.ipynb</code>): 52 cells covering EDA, class imbalance, scaling, side-by-side IF &amp; LOF, 2D/3D PCA plots, confusion matrices, PR curves, and frozen test evaluation.</li>
+            <li><strong>Performance Analysis Report</strong> (<code>reports/performance_report.md</code>): Detailed algorithm comparison, threshold recommendation (<code>3.0403</code>, eq. contamination <code>0.00088</code>), and why the example <code>contamination=0.02</code> produces 97% false alarms here.</li>
+            <li><strong>Real-Time FastAPI Service &amp; Web Workbench:</strong> <code>POST /score</code> &amp; <code>POST /score/batch</code> (<code>p95 11.6 ms</code>), 17 passing pytest checks, Docker packaging, and this interactive UI.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PAGE 8: FAQ -->
+      <section id="page-help" class="page-view" aria-label="FAQ and Help">
+        <div class="section-head">
+          <div>
+            <h2>FAQ &amp; Help</h2>
+            <p>Plain-English answers about how scoring, CSV mapping, and metrics work.</p>
+          </div>
+        </div>
+        <div class="card prose-card">
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>What is the SecurePay FinTech case study?</summary>
+              <p>A Master Artificial Intelligence project focused on detecting rare fraudulent credit card transactions (&lt;0.2%) in milliseconds using unsupervised anomaly detection (<strong>Isolation Forest</strong> and <strong>Local Outlier Factor</strong>) instead of relying on misleading accuracy.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Why is RobustScaler used instead of StandardScaler?</summary>
+              <p>Transaction <code>Amount</code> has extreme outliers (up to €19,656+ in train). <code>StandardScaler</code> gets distorted by extreme mean/std, whereas <code>RobustScaler</code> uses the median and Interquartile Range (IQR), keeping typical transactions properly scaled for distance-based models like LOF.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What are Scenario A and Scenario B thresholds?</summary>
+              <p><strong>Scenario A (High Threshold):</strong> High Precision, Low Recall &mdash; fewer false alarms, but misses some fraud (our Option B: <code>3.3890</code>, ~100 alerts/day). <strong>Scenario B (Low Threshold):</strong> Low Precision, High Recall &mdash; catches most fraud, but flags thousands of legitimate users (our Option C: <code>1.7344</code>, 5,100+ FP/day). Our recommended <strong>Option A (Best F1 = <code>3.0403</code>)</strong> balances both.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Why isn't accuracy shown anywhere?</summary>
+              <p>Because only 0.13% of test transactions are fraud &mdash; predicting &ldquo;Legitimate&rdquo; every time still hits <strong>99.87% accuracy</strong> while catching zero frauds. That is the Metric Trap warned about in the project brief.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Why did my CSV lack V1&ndash;V28?</summary>
+              <p>The trained LOF model expects PCA features <code>V1</code>&ndash;<code>V28</code> plus <code>Amount</code>. For custom raw CSVs, Batch Studio automatically offers <strong>Generic Outlier Preview</strong> (non-ML robust z-scores) so you can still complete the workflow.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What is the difference between v1 and v2?</summary>
+              <p><strong>v1</strong> (served live) uses normal-only anomaly detection as specified in the brief. <strong>v2</strong> (separate branch, dev set only) tests how much labeled fraud helps supervised models like <code>HistGradientBoosting</code> (<code>0.7653</code> mean PR-AUC vs <code>0.2675</code> for LOF).</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 9: PRIVACY -->
+      <section id="page-privacy" class="page-view" aria-label="Privacy Policy">
+        <div class="section-head">
+          <div>
+            <h2>Privacy Policy</h2>
+            <p>Local-only processing &amp; zero transaction logging. Last updated: December 2026.</p>
+          </div>
+        </div>
+        <div class="card prose-card">
+          <h3>1. Local-only processing</h3>
+          <p>All scoring runs locally on <code>127.0.0.1</code>. No transaction data, CSV uploads, or analyst notes leave your machine.</p>
+          <h3>2. Zero transaction logging</h3>
+          <p>The FastAPI backend logs only a random <code>request_id</code>, <code>decision</code>, and <code>latency_ms</code> — never raw feature values or <code>Amount</code>.</p>
+          <h3>3. Browser storage</h3>
+          <p>Zero tracking cookies or third-party scripts. Only Analyst Queue cases (<code>sentinelfraud_analyst_queue_v1</code>) and chart grid preference (<code>sentinelfraud_grid_v1</code>) are stored in browser <code>localStorage</code>.</p>
+        </div>
+      </section>
+
+      <!-- PAGE 10: TERMS -->
+      <section id="page-terms" class="page-view" aria-label="Terms of Use">
+        <div class="section-head">
+          <div>
+            <h2>Terms of Use</h2>
+            <p>Educational &amp; Master's course usage terms. Last updated: December 2026.</p>
+          </div>
+        </div>
+        <div class="card prose-card">
+          <h3>1. Educational &amp; portfolio purpose</h3>
+          <p><strong>Real-Time Anomaly Detection in Financial Transactions</strong> (SecurePay FinTech case study) is a Master Artificial Intelligence course &amp; portfolio project — <strong>not</strong> a PCI-DSS certified payment gateway or production bank decision engine.</p>
+          <h3>2. No warranty</h3>
+          <p>Provided <strong>"as is"</strong> without warranty. Fraud patterns drift over time; real deployments require continuous monitoring, authentication, and legal review.</p>
+          <h3>3. Generic Outlier Preview disclaimer</h3>
+          <p>Fallback statistical scores for custom CSVs without <code>V1&ndash;V28</code> are non-ML robust z-scores and are always clearly labeled <code>Outlier</code>.</p>
+          <h3>4. Responsible data use</h3>
+          <p>Do not upload real card numbers (PAN), CVVs, or sensitive customer PII into this local demo.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Clean Multi-Column Footer -->
+    <footer class="app-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="logo-ring" style="width:26px;height:26px;font-size:0.62rem;border-width:2px;">SP</span>
+            <strong style="font-size:0.95rem;color:var(--navy);">SecurePay FinTech</strong>
+          </div>
+          <p>Real-Time Anomaly Detection in Financial Transactions &mdash; Master Artificial Intelligence project using Isolation Forest, LOF, and FastAPI.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Workspace</h4>
+          <ul>
+            <li><a href="#/overview">Overview</a></li>
+            <li><a href="#/scorer">Live Scorer</a></li>
+            <li><a href="#/batch">Batch Studio</a></li>
+            <li><a href="#/queue">Analyst Queue</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Governance</h4>
+          <ul>
+            <li><a href="#/analytics">Model Analytics</a></li>
+            <li><a href="#/system">System Health</a></li>
+            <li><a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">OpenAPI Docs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Information</h4>
+          <ul>
+            <li><a href="#/about">About Project</a></li>
+            <li><a href="#/help">FAQ &amp; Help</a></li>
+            <li><a href="#/privacy">Privacy Policy</a></li>
+            <li><a href="#/terms">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Real-Time Anomaly Detection in Financial Transactions &bull; Made by <strong>Omeshwari Sarne</strong>, Guru Govind Institute, Nasik</span>
+        <span>No cookies &bull; No trackers &bull; Zero transaction values logged</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactive Live Demo Modal -->
+  <dialog class="demo-modal" id="demo-modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+      <div>
+        <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:var(--navy);">Live AI Fraud Check Demo</h3>
+        <p style="margin:4px 0 0;color:var(--text-muted);font-size:0.84rem;">Sending <strong>3 real validation transactions</strong> to your live FastAPI server:</p>
+      </div>
+      <button type="button" class="btn btn-sm" id="demo-close">Close</button>
+    </div>
+    <div class="demo-timeline">
+      <div class="demo-card" id="demo-card-0"><h4>1. Normal ($9.17)</h4><p>Everyday spending.</p><div class="demo-score" id="demo-score-0">&mdash;</div><div id="demo-badge-0" style="margin-top:6px;"></div></div>
+      <div class="demo-card" id="demo-card-1"><h4>2. Real Fraud ($144.62)</h4><p>Unusual V14 / V17 / V12.</p><div class="demo-score" id="demo-score-1">&mdash;</div><div id="demo-badge-1" style="margin-top:6px;"></div></div>
+      <div class="demo-card" id="demo-card-2"><h4>3. Big Legit ($1,676.60)</h4><p>Real false positive.</p><div class="demo-score" id="demo-score-2">&mdash;</div><div id="demo-badge-2" style="margin-top:6px;"></div></div>
+    </div>
+    <div class="alert info" id="demo-narrator" style="margin-bottom:14px;">Click <strong>Run Demo Again</strong> to watch live.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary btn-sm" id="demo-rerun">&#9654; Run Demo Again</button>
+      <div class="btn-row">
+        <a href="#/scorer" class="btn btn-sm" id="demo-go-scorer">Live Scorer &rarr;</a>
+        <a href="#/batch" class="btn btn-sm" id="demo-go-batch">Batch Studio &rarr;</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+      <strong id="lightbox-title" style="font-size:0.92rem;color:var(--navy);"></strong>
+      <button type="button" class="btn btn-sm" id="lightbox-close">Close</button>
+    </div>
+    <img id="lightbox-img" src="" alt="" />
+  </dialog>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

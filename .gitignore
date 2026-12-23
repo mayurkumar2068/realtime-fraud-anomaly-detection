@@ -1,0 +1,25 @@
+# Data and trained model artifacts (never commit raw financial data or large binaries)
+/data/
+/models/
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / IDE files
+.DS_Store
+.vscode/
+.idea/
+
+# Optional local env / logs
+.env
+*.log
