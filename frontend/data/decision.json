@@ -1,0 +1,24 @@
+{
+  "frozen_before_test_evaluation": true,
+  "final_model": "LOF",
+  "final_model_path": "models/lof.joblib",
+  "recommended_option": "A_best_f1",
+  "recommended_threshold": 3.0403424664568233,
+  "recommended_equivalent_contamination": 0.0008811349017534585,
+  "business_rationale": "Choose LOF (A_amount_only_scaled, n_neighbors=20, 20,000 normal train rows) with Option A (best-F1 threshold on validation). It catches 50% more fraud than Option B (27 vs 18 of 57 validation frauds; recall 47.4% vs 31.6%) while keeping alert volume realistic (~174 alerts/day, ~80 false positives/day, 54.0% precision). Option C (80% recall) floods analysts with ~6,122 alerts/day and is impractical for review. If analyst capacity is strictly capped at 100 alerts/day, Option B is the documented fallback.",
+  "validation_time_span_days": 0.2875,
+  "validation_rows": 56745,
+  "validation_frauds": 57,
+  "thresholds": {
+    "LOF": {
+      "A_best_f1": 3.0403424664568233,
+      "B_100_per_day": 3.3890251282948265,
+      "C_recall_80pct": 1.734363760015027
+    },
+    "IsolationForest": {
+      "A_best_f1": 0.5566923586623915,
+      "B_100_per_day": 0.7127424878892451,
+      "C_recall_80pct": 0.43524477249754917
+    }
+  }
+}

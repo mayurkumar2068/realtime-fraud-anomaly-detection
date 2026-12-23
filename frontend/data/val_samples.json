@@ -32,7 +32,11 @@
       "V27": 0.503418,
       "V28": -0.237807,
       "Amount": 11.0
-    }
+    },
+    "precomputed_score": 4.449478335159458,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-05337",
@@ -67,7 +71,11 @@
       "V27": 0.135667,
       "V28": 0.198011,
       "Amount": 148.0
-    }
+    },
+    "precomputed_score": 1.1958749894816214,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-07304",
@@ -102,7 +110,11 @@
       "V27": -1.167566,
       "V28": -1.206354,
       "Amount": 45.51
-    }
+    },
+    "precomputed_score": 4.024575450736284,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-43175",
@@ -137,7 +149,11 @@
       "V27": 0.481076,
       "V28": 0.342267,
       "Amount": 20.0
-    }
+    },
+    "precomputed_score": 1.4442885869542519,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-43900",
@@ -172,7 +188,11 @@
       "V27": -0.12244,
       "V28": -0.089979,
       "Amount": 0.76
-    }
+    },
+    "precomputed_score": 1.0423910683315836,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-24537",
@@ -207,7 +227,11 @@
       "V27": -0.052914,
       "V28": -0.057974,
       "Amount": 44.95
-    }
+    },
+    "precomputed_score": 1.15550629208197,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-37116",
@@ -242,7 +266,11 @@
       "V27": 0.322311,
       "V28": 0.228864,
       "Amount": 10.0
-    }
+    },
+    "precomputed_score": 1.1769110869325297,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-21589",
@@ -277,7 +305,11 @@
       "V27": 0.062655,
       "V28": -0.240732,
       "Amount": 1.0
-    }
+    },
+    "precomputed_score": 3.8253508801479414,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-44992",
@@ -312,7 +344,11 @@
       "V27": 1.215152,
       "V28": -0.923142,
       "Amount": 592.9
-    }
+    },
+    "precomputed_score": 3.4928306802760742,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-41725",
@@ -347,7 +383,11 @@
       "V27": 0.613752,
       "V28": -0.224416,
       "Amount": 126.89
-    }
+    },
+    "precomputed_score": 1.515511299164096,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-05052",
@@ -382,7 +422,11 @@
       "V27": -0.039078,
       "V28": -0.02925,
       "Amount": 143.45
-    }
+    },
+    "precomputed_score": 1.3814519846928373,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-29849",
@@ -417,7 +461,11 @@
       "V27": 0.046321,
       "V28": -0.047746,
       "Amount": 12.99
-    }
+    },
+    "precomputed_score": 1.021063677724238,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-11400",
@@ -452,7 +500,11 @@
       "V27": 0.560753,
       "V28": -0.032924,
       "Amount": 72.24
-    }
+    },
+    "precomputed_score": 1.5553233663417596,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-55802",
@@ -487,7 +539,11 @@
       "V27": 0.780125,
       "V28": -0.731801,
       "Amount": 0.0
-    }
+    },
+    "precomputed_score": 3.072020993434813,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-24869",
@@ -522,7 +578,11 @@
       "V27": 0.011149,
       "V28": -0.046282,
       "Amount": 40.0
-    }
+    },
+    "precomputed_score": 1.0631329362252067,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-51091",
@@ -557,7 +617,11 @@
       "V27": 1.055442,
       "V28": 0.099971,
       "Amount": 144.8
-    }
+    },
+    "precomputed_score": 3.445728325927063,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-35259",
@@ -592,7 +656,11 @@
       "V27": 0.289897,
       "V28": -1.181892,
       "Amount": 1676.6
-    }
+    },
+    "precomputed_score": 3.2719166216117666,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-04863",
@@ -627,7 +695,11 @@
       "V27": -0.035107,
       "V28": 0.027694,
       "Amount": 69.98
-    }
+    },
+    "precomputed_score": 1.088620919286806,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-48700",
@@ -662,7 +734,11 @@
       "V27": -0.085186,
       "V28": -0.071061,
       "Amount": 34.94
-    }
+    },
+    "precomputed_score": 1.6245964094415424,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-55357",
@@ -697,7 +773,11 @@
       "V27": 0.813077,
       "V28": 0.496533,
       "Amount": 7.7
-    }
+    },
+    "precomputed_score": 1.1910112473486547,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-39546",
@@ -732,7 +812,11 @@
       "V27": 0.076308,
       "V28": 0.076265,
       "Amount": 14.99
-    }
+    },
+    "precomputed_score": 1.1412281857960473,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-12200",
@@ -767,7 +851,11 @@
       "V27": 0.283689,
       "V28": 0.419102,
       "Amount": 0.0
-    }
+    },
+    "precomputed_score": 2.350706845096272,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-49632",
@@ -802,7 +890,11 @@
       "V27": 0.055688,
       "V28": -0.038265,
       "Amount": 1.0
-    }
+    },
+    "precomputed_score": 3.3462969526179287,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-35280",
@@ -837,7 +929,11 @@
       "V27": 0.093857,
       "V28": 0.108118,
       "Amount": 43.78
-    }
+    },
+    "precomputed_score": 3.2523075917318733,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "review",
+    "precomputed_model": "LOF"
   },
   {
     "id": "VAL-28945",
@@ -872,6 +968,10 @@
       "V27": 0.212663,
       "V28": 0.431095,
       "Amount": 1335.0
-    }
+    },
+    "precomputed_score": 2.2172513960562807,
+    "precomputed_threshold": 3.0403424664568233,
+    "precomputed_decision": "approve",
+    "precomputed_model": "LOF"
   }
 ]

@@ -50,6 +50,9 @@ const state = {
   phase4: null,
   decision: null,
   curves: null,
+  presetScores: null,
+  valSamples: null,
+  staticMode: false,
   imbScale: "linear",
   health: null,
   scorerSource: PRESETS.normal.label,
@@ -186,19 +189,93 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
 
 /* ==================== DATA LOADING ==================== */
 async function loadProjectData() {
-  const [p4, dec, curves] = await Promise.all([
-    fetch("/data/phase4_results.json").then((r) => r.json()),
-    fetch("/data/decision.json").then((r) => r.json()),
-    fetch("/data/analytics_curves.json").then((r) => r.json()),
+  const [p4, dec, curves, presets, samples] = await Promise.all([
+    fetch("./data/phase4_results.json").then((r) => r.json()),
+    fetch("./data/decision.json").then((r) => r.json()),
+    fetch("./data/analytics_curves.json").then((r) => r.json()),
+    fetch("./data/preset_scores.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("./data/val_samples.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   state.phase4 = p4;
   state.decision = dec;
   state.curves = curves;
+  state.presetScores = presets;
+  state.valSamples = samples;
   const qThr = document.getElementById("q-stat-thr");
   if (qThr) qThr.textContent = dec.recommended_threshold.toFixed(2);
   document.getElementById("sys-decision-json").textContent = JSON.stringify(dec, null, 2);
   renderOverview();
   renderAnalytics();
+}
+
+function featuresMatch(a, b) {
+  if (!a || !b) return false;
+  for (const k of ALL_FEATURES) {
+    const va = Number(a[k]);
+    const vb = Number(b[k]);
+    if (!Number.isFinite(va) || !Number.isFinite(vb) || Math.abs(va - vb) > 1e-6) return false;
+  }
+  return true;
+}
+
+function findPrecomputedScore(payload) {
+  if (state.presetScores) {
+    for (const key of Object.keys(state.presetScores)) {
+      const p = state.presetScores[key];
+      if (featuresMatch(payload, p.features)) {
+        return { score: p.score, threshold: p.threshold, decision: p.decision, model_name: p.model_name, latency_ms: 0, precomputed: true };
+      }
+    }
+  }
+  if (state.valSamples) {
+    for (const s of state.valSamples) {
+      if (typeof s.precomputed_score === "number" && featuresMatch(payload, s.features)) {
+        return {
+          score: s.precomputed_score,
+          threshold: s.precomputed_threshold,
+          decision: s.precomputed_decision,
+          model_name: s.precomputed_model || "LOF",
+          latency_ms: 0,
+          precomputed: true,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+async function scoreSingleSmart(payload) {
+  if (!state.staticMode) {
+    const r = await fetch("./api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const ct = r.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.detail ? JSON.stringify(body.detail) : `HTTP ${r.status}`);
+      return { ...body, precomputed: false };
+    }
+    state.staticMode = true;
+  }
+  const cached = findPrecomputedScore(payload);
+  if (cached) return cached;
+  throw new Error("Static demo mode (GitHub Pages): precomputed LOF scores are available for the 3 presets and 25 validation samples only. Run FastAPI locally for arbitrary live scoring.");
+}
+
+async function scoreBatchSmart(transactions) {
+  if (!state.staticMode) {
+    const r = await fetch("./api/score/batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transactions }) });
+    const ct = r.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.detail ? JSON.stringify(body.detail) : `HTTP ${r.status}`);
+      return { ...body, precomputed: false };
+    }
+    state.staticMode = true;
+  }
+  const results = transactions.map((tx) => findPrecomputedScore(tx));
+  if (results.every(Boolean)) {
+    return { results, latency_ms: 0, precomputed: true };
+  }
+  throw new Error("Static demo mode (GitHub Pages): exact LOF API requires running FastAPI locally. For custom CSV files, switch to Generic Outlier Preview (runs 100% in your browser!).");
 }
 
 /* ==================== OVERVIEW PAGE ==================== */
@@ -479,13 +556,11 @@ document.getElementById("scorer-form").addEventListener("submit", async (e) => {
   scanOverlay.classList.add("active");
   try {
     const t0 = performance.now();
-    const [r] = await Promise.all([
-      fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+    const [body] = await Promise.all([
+      scoreSingleSmart(payload),
       sleep(420), // brief visual scan beat so the user clearly sees the check running
     ]);
     const rtt = performance.now() - t0;
-    const body = await r.json();
-    if (!r.ok) throw new Error(body.detail ? JSON.stringify(body.detail) : `HTTP ${r.status}`);
     state.scorerLastResult = body;
     state.scorerLastPayload = payload;
     const badge = document.getElementById("sc-decision-badge");
@@ -493,18 +568,19 @@ document.getElementById("scorer-form").addEventListener("submit", async (e) => {
     badge.className = `badge ${body.decision} ${body.decision === "review" ? "decision-pulse-warn" : "decision-pulse-ok"}`;
     document.getElementById("sc-val-score").textContent = body.score.toFixed(4);
     document.getElementById("sc-val-thr").textContent = body.threshold.toFixed(4);
-    document.getElementById("sc-val-lat").textContent = `${body.latency_ms.toFixed(2)} ms`;
-    document.getElementById("sc-val-rtt").textContent = `${rtt.toFixed(2)} ms`;
+    document.getElementById("sc-val-lat").textContent = body.precomputed ? "Precomputed" : `${body.latency_ms.toFixed(2)} ms`;
+    document.getElementById("sc-val-rtt").textContent = body.precomputed ? "Static Demo" : `${rtt.toFixed(2)} ms`;
     renderGauge(body.score, body.threshold);
     const diff = body.score - body.threshold;
+    const preNote = body.precomputed ? " (precomputed from saved models/lof.joblib — static GitHub Pages mode)" : "";
     document.getElementById("sc-explain").textContent =
-      body.decision === "review"
+      (body.decision === "review"
         ? `Flagged for review: score sits +${diff.toFixed(4)} above frozen threshold (${body.threshold.toFixed(4)}).`
-        : `Approved automatically: score sits ${Math.abs(diff).toFixed(4)} below frozen threshold (${body.threshold.toFixed(4)}).`;
+        : `Approved automatically: score sits ${Math.abs(diff).toFixed(4)} below frozen threshold (${body.threshold.toFixed(4)}).`) + preNote;
     document.getElementById("sc-queue-action").style.display = body.decision === "review" ? "block" : "none";
     document.getElementById("sc-queued-note").textContent = "";
     renderDeviations(payload);
-    toast(`Scored: ${body.decision.toUpperCase()} (${body.score.toFixed(3)})`, body.decision === "review" ? "warn" : "ok");
+    toast(`${body.precomputed ? "Precomputed" : "Scored"}: ${body.decision.toUpperCase()} (${body.score.toFixed(3)})`, body.decision === "review" ? "warn" : "ok");
   } catch (err) {
     const el = document.getElementById("sc-error");
     el.textContent = `Scoring failed: ${err.message}`;
@@ -896,17 +972,15 @@ async function runMappedBatchScoring() {
 
       const results = [];
       let serverMs = 0;
+      let usedPrecomputed = false;
       for (let i = 0; i < valid.length; i += 1000) {
         const chunk = valid.slice(i, i + 1000);
-        progText.textContent = `Scoring chunk ${Math.floor(i / 1000) + 1} (${i + chunk.length} / ${valid.length} rows) via FastAPI...`;
-        const resp = await fetch("/api/score/batch", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ transactions: chunk.map((x) => x.features) }),
-        });
-        const body = await resp.json();
-        if (!resp.ok) throw new Error(body.detail ? JSON.stringify(body.detail) : `HTTP ${resp.status}`);
-        serverMs += body.latency_ms;
+        progText.textContent = state.staticMode
+          ? `Checking chunk ${Math.floor(i / 1000) + 1} (${i + chunk.length} / ${valid.length} rows) against precomputed LOF scores...`
+          : `Scoring chunk ${Math.floor(i / 1000) + 1} (${i + chunk.length} / ${valid.length} rows) via FastAPI...`;
+        const body = await scoreBatchSmart(chunk.map((x) => x.features));
+        if (body.precomputed) usedPrecomputed = true;
+        serverMs += body.latency_ms || 0;
         body.results.forEach((res, j) => {
           const topDev = ALL_V
             .map((v) => ({ v, val: chunk[j].features[v] }))
@@ -932,7 +1006,7 @@ async function runMappedBatchScoring() {
       state.batchSkipped = skipped;
       state.batchLatencyMs = serverMs;
       state.batchRunMode = "lof";
-      toast(`Scored ${results.length} rows with LOF API${skipped ? ` (${skipped} skipped)` : ""}`, "ok");
+      toast(`${usedPrecomputed ? "Loaded precomputed LOF scores for" : "Scored"} ${results.length} rows${skipped ? ` (${skipped} skipped)` : ""}`, "ok");
     } else {
       progText.textContent = "Computing robust z-score outlier preview across selected numeric columns...";
       progFill.style.width = "60%";
@@ -1181,7 +1255,7 @@ document.getElementById("batch-run-sample").addEventListener("click", async (e) 
   setBtnLoading(btn, true, "Loading 25 rows…");
   setTopLoader(true);
   try {
-    const csvText = await fetch("/data/val_sample.csv").then((r) => r.text());
+    const csvText = await fetch("./data/val_sample.csv").then((r) => r.text());
     state.csvFile = parseDynamicCsv(csvText, "validation_sample_25.csv");
     autoMapColumns(state.csvFile.profiles);
     renderUploadPreview();
@@ -1344,33 +1418,36 @@ document.querySelectorAll("[data-qfilter]").forEach((btn) => {
 document.getElementById("queue-search").addEventListener("input", (e) => { state.queueSearch = e.target.value; renderQueue(); });
 
 document.getElementById("queue-seed-btn").addEventListener("click", async () => {
-  const samples = await fetch("/data/val_samples.json").then((r) => r.json());
-  const r = await fetch("/api/score/batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transactions: samples.map((s) => s.features) }) });
-  const body = await r.json();
-  let added = 0;
-  body.results.forEach((res, idx) => {
-    if (res.decision === "review" && !state.queue.some((q) => q.id === samples[idx].id)) {
-      state.queue.push({
-        id: samples[idx].id,
-        mode: "lof",
-        source: "Validation sample",
-        amount: samples[idx].features.Amount,
-        score: res.score,
-        threshold: res.threshold,
-        status: "pending",
-        addedAt: new Date().toLocaleTimeString(),
-        notes: "",
-        reasons: ["LOF anomaly score >= 3.04"],
-        features: samples[idx].features,
-        trueLabel: samples[idx].true_label,
-      });
-      added++;
-    }
-  });
-  if (state.queue.length && !state.selectedCaseId) state.selectedCaseId = state.queue[0].id;
-  saveQueue();
-  renderQueue();
-  toast(`Loaded ${added} flagged validation case(s)`, "ok");
+  try {
+    const samples = state.valSamples || await fetch("./data/val_samples.json").then((r) => r.json());
+    const body = await scoreBatchSmart(samples.map((s) => s.features));
+    let added = 0;
+    body.results.forEach((res, idx) => {
+      if (res.decision === "review" && !state.queue.some((q) => q.id === samples[idx].id)) {
+        state.queue.push({
+          id: samples[idx].id,
+          mode: "lof",
+          source: body.precomputed ? "Validation sample (precomputed)" : "Validation sample",
+          amount: samples[idx].features.Amount,
+          score: res.score,
+          threshold: res.threshold,
+          status: "pending",
+          addedAt: new Date().toLocaleTimeString(),
+          notes: "",
+          reasons: ["LOF anomaly score >= 3.04"],
+          features: samples[idx].features,
+          trueLabel: samples[idx].true_label,
+        });
+        added++;
+      }
+    });
+    if (state.queue.length && !state.selectedCaseId) state.selectedCaseId = state.queue[0].id;
+    saveQueue();
+    renderQueue();
+    toast(`Loaded ${added} flagged validation case(s)${body.precomputed ? " (precomputed LOF)" : ""}`, "ok");
+  } catch (err) {
+    toast(`Could not load samples: ${err.message}`, "error");
+  }
 });
 
 document.getElementById("queue-export-btn").addEventListener("click", () => {
@@ -1683,10 +1760,12 @@ async function pingHealth() {
   const title = document.getElementById("sidebar-api-title");
   try {
     const t0 = performance.now();
-    const r = await fetch("/api/health");
+    const r = await fetch("./api/health");
     const ms = performance.now() - t0;
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const ct = r.headers.get("content-type") || "";
+    if (!r.ok || !ct.includes("application/json")) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
+    state.staticMode = false;
     state.health = data;
     state.healthPings.push(ms);
     if (state.healthPings.length > 20) state.healthPings.shift();
@@ -1699,10 +1778,17 @@ async function pingHealth() {
     document.getElementById("sys-lat").textContent = `${ms.toFixed(2)} ms`;
     renderHealthSpark();
   } catch {
+    state.staticMode = true;
+    const dec = state.decision;
     if (dot) dot.className = "pulse-dot offline";
-    if (title) title.textContent = "API Offline";
-    document.getElementById("sys-status").textContent = "Offline";
-    document.getElementById("sys-status").style.color = "var(--danger)";
+    if (title) title.textContent = "Static Demo · Precomputed LOF";
+    document.getElementById("sys-status").textContent = "Static Demo";
+    document.getElementById("sys-status").style.color = "var(--warn)";
+    if (dec) {
+      document.getElementById("sys-model").textContent = `${dec.final_model} (precomputed)`;
+      document.getElementById("sys-thr").textContent = dec.recommended_threshold.toFixed(4);
+    }
+    document.getElementById("sys-lat").textContent = "API local only";
   }
 }
 
@@ -1753,7 +1839,11 @@ document.querySelectorAll("[data-valtest]").forEach((btn) => {
     else if (btn.dataset.valtest === "extra") { base.merchant_name = "coffee_shop"; bodyStr = JSON.stringify(base); }
     else bodyStr = JSON.stringify(base).replace("9.17", "NaN");
     try {
-      const r = await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: bodyStr });
+      if (state.staticMode) {
+        document.getElementById("sys-valtest-out").textContent = "Static demo mode (GitHub Pages): Pydantic /score validation tests require running FastAPI locally on port 8000.";
+        return;
+      }
+      const r = await fetch("./api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: bodyStr });
       document.getElementById("sys-valtest-out").textContent = `HTTP ${r.status}\n${JSON.stringify(await r.json(), null, 2)}`;
     } catch (err) {
       document.getElementById("sys-valtest-out").textContent = `Request failed: ${err.message}`;
@@ -1790,20 +1880,21 @@ async function runLiveDemo() {
       card.classList.add("scanning");
       scoreEl.innerHTML = `<span class="spinner" style="border-color:var(--accent);border-right-color:transparent;"></span>`;
       narrator.className = "alert info";
-      narrator.textContent = `Scanning transaction ${i + 1} of 3 against live FastAPI server…`;
+      narrator.textContent = state.staticMode
+        ? `Replaying real precomputed LOF output for transaction ${i + 1} of 3 (static demo)…`
+        : `Scanning transaction ${i + 1} of 3 against live FastAPI server…`;
 
       const p = PRESETS[cases[i].key];
-      const [resp] = await Promise.all([
-        fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p.data) }),
+      const [data] = await Promise.all([
+        scoreSingleSmart(p.data),
         sleep(650),
       ]);
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
       card.classList.remove("scanning");
       card.classList.add(data.decision === "review" ? "done-warn" : "done-ok");
       scoreEl.textContent = `Score: ${data.score.toFixed(2)}`;
-      badgeEl.innerHTML = `<span class="badge ${data.decision} ${data.decision === "review" ? "decision-pulse-warn" : "decision-pulse-ok"}">${data.decision}</span> <span class="muted" style="font-size:0.72rem;">${data.latency_ms.toFixed(1)} ms</span>`;
+      const latLabel = data.precomputed ? "precomputed LOF" : `${data.latency_ms.toFixed(1)} ms`;
+      badgeEl.innerHTML = `<span class="badge ${data.decision} ${data.decision === "review" ? "decision-pulse-warn" : "decision-pulse-ok"}">${data.decision}</span> <span class="muted" style="font-size:0.72rem;">${latLabel}</span>`;
       narrator.className = `alert ${data.decision === "review" ? "warn" : "success"}`;
       narrator.textContent = cases[i].explain;
       await sleep(750);
@@ -1896,23 +1987,17 @@ if (quickCheckBtn) {
     setTopLoader(true);
     if (overlay) overlay.classList.add("active");
     try {
-      const [r] = await Promise.all([
-        fetch("/api/score", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(quickBasePayload),
-        }),
+      const [body] = await Promise.all([
+        scoreSingleSmart(quickBasePayload),
         sleep(360),
       ]);
-      const body = await r.json();
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
       document.getElementById("q-stat-score").textContent = body.score.toFixed(2);
       document.getElementById("q-stat-thr").textContent = body.threshold.toFixed(2);
       const decEl = document.getElementById("q-stat-dec");
       decEl.textContent = body.decision.toUpperCase();
       decEl.style.color = body.decision === "review" ? "var(--crimson)" : "var(--ok)";
-      document.getElementById("q-stat-lat").textContent = `${body.latency_ms.toFixed(2)} ms`;
-      toast(`Result: ${body.decision.toUpperCase()} (score ${body.score.toFixed(2)})`, body.decision === "review" ? "warn" : "ok");
+      document.getElementById("q-stat-lat").textContent = body.precomputed ? "Precomputed (static)" : `${body.latency_ms.toFixed(2)} ms`;
+      toast(`${body.precomputed ? "Precomputed" : "Result"}: ${body.decision.toUpperCase()} (score ${body.score.toFixed(2)})`, body.decision === "review" ? "warn" : "ok");
     } catch (err) {
       toast(`Check failed: ${err.message}`, "error");
     } finally {
